@@ -94,6 +94,7 @@
     door: '<path d="M4 23V11C4 5.500 7.500 2 12 2C16.500 2 20 5.500 20 11V23Z" fill="#10231f"/><path d="M6 21.500V11.200C6 6.800 8.600 4 12 4C15.400 4 18 6.800 18 11.200V21.500Z" fill="#eeae5c"/><path d="M12 4C15.400 4 18 6.800 18 11.200V21.500H12Z" fill="#b9743a"/><path d="M12 4V21.500" stroke="#10231f" stroke-width="1.200"/><circle cx="10.200" cy="13.500" r="1.100" fill="#10231f"/><circle cx="13.800" cy="13.500" r="1.100" fill="#10231f"/>',
     wall: '<path d="M0 0H24V24H0Z" fill="#16302f"/><path d="M1 1.500H11V7H1ZM12.500 1.500H23V7H12.500ZM1 8.700H5.500V15H1ZM7 8.700H17V15H7ZM18.500 8.700H23V15H18.500ZM1 16.700H11V22.500H1ZM12.500 16.700H23V22.500H12.500Z" fill="#3d5f5c"/><path d="M1 1.500H11V2.700H1ZM12.500 1.500H23V2.700H12.500ZM1 8.700H5.500V9.900H1ZM7 8.700H17V9.900H7ZM18.500 8.700H23V9.900H18.500ZM1 16.700H11V17.900H1ZM12.500 16.700H23V17.900H12.500Z" fill="#6d918a"/>',
     book: ln('M12 6.500C9.500 4.500 6.500 4 3 4.300V18.300C6.500 18 9.500 18.500 12 20.500C14.500 18.500 17.500 18 21 18.300V4.300C17.500 4 14.500 4.500 12 6.500ZM12 6.500V20'),
+    note: ln('M5 3.500H19V15L13.500 20.500H5ZM19 15H13.500V20.500M8.500 8H15.500M8.500 11.800H13'),
     map: ln('M3 6L9 3.500L15 6.500L21 4V18L15 20.500L9 17.500L3 20ZM9 3.500V17.500M15 6.500V20.500'),
     sound: fl('M3 9H7L12.500 4.500V19.500L7 15H3Z') + ln('M16 9C17.300 10.800 17.300 13.200 16 15M18.800 6.500C21.400 9.800 21.400 14.200 18.800 17.500'),
     mute: fl('M3 9H7L12.500 4.500V19.500L7 15H3Z') + ln('M16.500 9.500L21.500 14.500M21.500 9.500L16.500 14.500'),
@@ -413,21 +414,21 @@
     return T(120, 76, 0.8, b) + T(-44, 82, 0.82, a);
   };
 
-  WHO.tobias = function (m) {
+  WHO.tobias = function (m, young) { // young: as he was on the day of the game
     var f = mk({ x: 200, t: 114, c: 294, w: 60, j: 50, cw: 18, dx: 6, skin: '#e0b795', skinSh: '#a37a6b', skinLi: '#f6dcbb', blush: '#c98570',
-      eye: { sep: 28, a: 14.500, o: 11.500, r: 8.600, col: '#4f7f73', bags: true, crow: true, tilt: -3 }, brow: { in: 12, out: 46, up: 25, th: 8, arch: 4, col: '#34333d', drop: 4 }, nose: { w: 11, hump: 1 }, mouth: { w: 16, closed: true } });
+      eye: { sep: 28, a: 14.500, o: 11.500, r: 8.600, col: '#4f7f73', bags: !young, crow: !young, tilt: -3 }, brow: { in: 12, out: 46, up: 25, th: 8, arch: 4, col: '#34333d', drop: 4 }, nose: { w: 11, hump: 1 }, mouth: { w: 16, closed: true } });
     var H = '#33323e', HS = '#1c1e27', HL = '#68728a', s = '';
     // stubble along the jaw
-    f.inFace = P('M132 216C142 244 158 256 174 250C188 240 222 240 236 250C250 252 260 240 270 216L272 304H130Z', '#8d8078', { opacity: 0.3 });
+    if (!young) f.inFace = P('M132 216C142 244 158 256 174 250C188 240 222 240 236 250C250 252 260 240 270 216L272 304H130Z', '#8d8078', { opacity: 0.3 });
     var hb = F('M196 78C142 76 112 116 114 172C115 192 119 208 126 220H272C280 208 285 192 285 172C288 116 254 78 196 78Z', HS);
     s += neck(200, 24, 268, 372, f);
     s += F('M154 334L200 372L246 334L262 480H140Z', '#d5dccb', '#97aaa2', '#f5f7ea', { sx: -22 });
-    s += F('M36 480C38 424 54 386 104 366C132 354 150 346 160 330C166 368 180 396 200 408C222 396 236 368 240 330C252 346 270 354 298 366C346 386 362 424 364 480Z', '#5f7d82', '#3d575f', '#9dbabb', { sx: -34, in: L('M84 396C74 420 72 450 76 480M316 396C326 420 328 450 324 480', '#3d575f', 3) + L('M160 352C168 384 182 406 200 418C220 406 232 384 240 352', '#3d575f', 3) + L('M120 440h12M120 452h12M268 440h12M268 452h12M150 462h10M240 462h10M196 446h10', '#7c999c', 3) });
+    s += F('M36 480C38 424 54 386 104 366C132 354 150 346 160 330C166 368 180 396 200 408C222 396 236 368 240 330C252 346 270 354 298 366C346 386 362 424 364 480Z', young ? '#3f5068' : '#5f7d82', young ? '#263247' : '#3d575f', young ? '#8a9db8' : '#9dbabb', { sx: -34, in: L('M84 396C74 420 72 450 76 480M316 396C326 420 328 450 324 480', '#3d575f', 3) + L('M160 352C168 384 182 406 200 418C220 406 232 384 240 352', '#3d575f', 3) + L('M120 440h12M120 452h12M268 440h12M268 452h12M150 462h10M240 462h10M196 446h10', '#7c999c', 3) });
     s += F('M160 322C150 328 144 338 142 350L176 384L200 372C182 360 168 342 160 322Z', '#eef1e3', '#b8c5b9', '#ffffff', { sx: -4 }) + F('M240 322C250 328 256 338 258 350L224 384L200 372C218 360 232 342 240 322Z', '#d5dccb', '#97aaa2');
-    s += T(290, 436, 1, R(-26, -11, 52, 20, '#d5dccb') + R(-26, 6, 52, 3, '#97aaa2') + L('M-18 -1H-4M2 -1H18', '#4c5b60', 3));
+    if (!young) s += T(290, 436, 1, R(-26, -11, 52, 20, '#d5dccb') + R(-26, 6, 52, 3, '#97aaa2') + L('M-18 -1H-4M2 -1H18', '#4c5b60', 3));
     var b = P('M142 206C131 200 129 214 133 228C136 240 142 243 147 238Z', f.skin) + P('M258 206C269 200 271 214 267 228C264 240 258 243 253 238Z', f.skinSh) + face(f, m);
     b += L('M172 152Q200 146 226 152M180 162Q202 157 220 162', f.skinSh, 2);
-    b += F('M202 76C144 70 108 114 116 176C117 190 121 204 129 216C135 204 139 194 141 182C150 176 156 164 160 152C166 158 166 166 163 174C184 164 204 150 214 134C224 152 242 168 260 178C261 192 265 206 271 216C280 204 285 190 285 172C288 114 252 80 202 76Z', H, HS, HL, { sx: -16, sy: -3, lx: 5, ly: 5, in: L('M148 108C134 126 128 150 128 184M180 94C164 110 156 130 154 152M224 96C238 112 246 132 248 154', '#525869', 3) + L('M123 180C124 190 126 200 129 208M136 158C132 172 131 182 131 194M277 180C277 190 274 202 271 208M266 156C270 170 271 182 270 194', '#a9b3b0', 3) });
+    b += F('M202 76C144 70 108 114 116 176C117 190 121 204 129 216C135 204 139 194 141 182C150 176 156 164 160 152C166 158 166 166 163 174C184 164 204 150 214 134C224 152 242 168 260 178C261 192 265 206 271 216C280 204 285 190 285 172C288 114 252 80 202 76Z', H, HS, HL, { sx: -16, sy: -3, lx: 5, ly: 5, in: L('M148 108C134 126 128 150 128 184M180 94C164 110 156 130 154 152M224 96C238 112 246 132 248 154', '#525869', 3) + L('M123 180C124 190 126 200 129 208M136 158C132 172 131 182 131 194M277 180C277 190 274 202 271 208M266 156C270 170 271 182 270 194', young ? HL : '#a9b3b0', 3) });
     b += L('M206 80C214 66 226 62 240 66M190 78C184 68 176 64 166 66', H, 4);
     return s + '<g transform="translate(0 16) rotate(4 200 340)">' + hb + b + '</g>';
   };
@@ -855,6 +856,275 @@
     [[1, 1.560], [1, 2.500], [1, 3.460]].forEach(function (q) { var p = pr(1560, 330, q[1]), k = 1 / q[1]; s += glow(p[0], p[1], 240 * k) + T(p[0], p[1], 1.500 * k, P('M-14 10H14L6 34H-6Z', '#b5803f') + P('M0 8C-14 -6 -8 -22 0 -40C10 -22 14 -6 0 8Z', '#ffd98a')); });
     return s + shade(0.3);
   };
+  // the chair from the final, brass sign and all; origin is the middle of its feet
+  function cheatChair(x, y, k, plain) {
+    var s = P('M44 82L38 126H46L54 82ZM98 82L104 126H112L106 82Z', '#43281f') + F('M42 12C42 6 108 6 108 12L104 70H46Z', '#8c3a4f', '#4d2034', '#d98590', { sx: -14, sy: -3 }) + L('M42 12C42 6 108 6 108 12L104 70H46Z', '#6b4330', 5) + F('M34 70H116L122 86H28Z', '#8c3a4f', '#4d2034', '#d98590', { sx: -16, sy: -4 }) + R(28, 85, 94, 6, '#6b4330') + R(28, 85, 94, 1, '#c79a68');
+    s += C(60, 60, 1.8, '#d98590') + C(75, 60, 1.8, '#c4707c') + C(90, 60, 1.8, '#c4707c') + L('M36 83H114', '#d9a75a', 0.9, { 'stroke-dasharray': '2 2.4' });
+    if (plain) return T(x - 75 * k, y - 126 * k, k, s);
+    s += R(48.5, 21, 54, 28, '#33191f') + F('M48 19H102V47H48Z', '#d9a75a', '#b5803f', '#ffe0a0', { sx: -6, sy: -3, lx: 1, ly: 1 }) + C(51, 22, 1, '#5f3f1c') + C(99, 22, 1, '#5f3f1c') + C(51, 44, 1, '#5f3f1c') + C(99, 44, 1, '#5f3f1c');
+    ['The Cheat’s', 'Chair'].forEach(function (t, i) { s += '<text x="75" y="' + (31.5 + i * 10.5) + '" text-anchor="middle" font-family="Grenze, Georgia, serif" font-weight="600" font-size="10" fill="' + INK + '">' + t + '</text>'; });
+    return T(x - 75 * k, y - 126 * k, k, s);
+  }
+  BG.trophy = function () {
+    var s = R(0, 0, 1600, 900, '#24494b'), i;
+    for (i = 0; i < 10; i++) s += L('M' + (i * 160 + 14) + ' 70H' + (i * 160 + 146) + 'V500H' + (i * 160 + 14) + 'Z', '#1c3b3f', 5);
+    s += R(0, 0, 1600, 40, '#3c2920') + R(0, 40, 1600, 5, '#c79a68') + R(0, 540, 1600, 90, '#3c2920') + R(0, 540, 1600, 5, '#c79a68') + boards(800, 300, 630, 900, 140, '#4a3428', '#33241b');
+    s += nightWin(arch(390, 110, 150, 330), 390, 110, 150, 330, { nx: 2, ny: 4, mx: 440, my: 210, mr: 26, frame: '#9fb3a2', frameSh: '#3d5752', frameLi: '#eef4e4' });
+    // glass cases of cups on either side
+    function cup(x, y, k, dim) { return T(x - 1395 * k, y - 254 * k, k, F('M1376 254V244H1386V232C1366 226 1360 206 1360 186H1430C1430 206 1424 226 1404 232V244H1414V254Z', dim ? '#a87d43' : '#d9a75a', dim ? '#6f4a22' : '#8a5c2c', dim ? '#d9b277' : '#ffe0a0', { sx: -14 }) + L('M1361 194C1344 194 1346 216 1368 218M1429 194C1446 194 1444 216 1422 218', dim ? '#a87d43' : '#d9a75a', 5)); }
+    [[50, 300, false], [1070, 460, true]].forEach(function (q) {
+      var x = q[0], w = q[1], n = Math.round(w / 140), a, b;
+      s += R(x, 130, w, 500, '#5b3f2d') + R(x, 130, w, 6, '#c79a68') + R(x + 16, 150, w - 32, 400, '#142c30');
+      for (a = 0; a < 3; a++) {
+        for (b = 0; b < n; b++) { var cx = x + 16 + (w - 32) * (b + 0.5) / n, cy = 268 + a * 134; s += (a + b) % 3 === 1 ? chess(a % 2 ? 'Q' : 'K', cx, cy, 0.8, q[2] ? '#a87d43' : '#d9a75a', '#6f4a22', '#ffe0a0') : cup(cx, cy, 1.25, q[2]); }
+        s += R(x + 16, 268 + a * 134, w - 32, 9, '#8a6040');
+      }
+      s += P('M' + (x + 30) + ' 150H' + (x + 90) + 'L' + (x + 16) + ' 330V190Z', '#dcebdd', { opacity: 0.1 });
+    });
+    // moonlight and one lamp, both on the chair
+    s += beam([[390, 440], [540, 440], [1030, 680], [610, 680]], 0.14) + glow(800, 350, 330) + P('M770 45H830L1010 650H590Z', '#fbeecb', { opacity: 0.08 }) + P('M764 45H836L826 74H774Z', '#b5803f');
+    s += E(800, 676, 290, 20, '#160f0c', { opacity: 0.6 }) + P('M600 575H1000L1030 606H570Z', '#8a6040') + R(570, 606, 460, 66, '#5b3f2d') + L('M600 575L570 606H1030', '#e9bd88', 3) + E(800, 584, 150, 10, '#160f0c', { opacity: 0.45 }) + cheatChair(800, 584, 3);
+    // the rope that keeps people off it
+    s += L('M300 520C400 630 520 630 625 512M625 512C690 610 910 610 975 512M975 512C1080 630 1200 630 1300 520', '#4d2034', 15) + L('M300 516C400 626 520 626 625 508M625 508C690 606 910 606 975 508M975 508C1080 626 1200 626 1300 516', '#a83a4c', 8);
+    [300, 625, 975, 1300].forEach(function (x) { s += E(x, 716, 34, 9, '#160f0c', { opacity: 0.6 }) + R(x - 6, 500, 12, 212, '#b5803f') + R(x - 6, 500, 3, 212, '#ffe0a0') + C(x, 494, 13, '#d9a75a') + E(x, 712, 28, 8, '#b5803f'); });
+    return s + shade(0.32);
+  };
+  // close to: one side of the seam has been sewn again
+  BG.seat = function () {
+    var s = R(0, 0, 1600, 900, '#17292b'), i, x;
+    s += F('M190 -20H1410L1380 250H220Z', '#7b3246', '#4d2034', '#c9707c', { sx: -90, sy: -10 }) + L('M190 -20L220 250H1380L1410 -20', '#5b3f2d', 26);
+    [440, 680, 920, 1160].forEach(function (b) { s += C(b, 130, 17, '#4d2034') + C(b - 3, 126, 13, '#b5566a'); });
+    s += F('M210 250H1390L1500 440H100Z', '#8c3a4f', '#5f2839', '#d98590', { sx: -120, sy: -14 }) + F('M100 440H1500L1490 560H110Z', '#7b3246', '#4d2034', null, { sx: -120, sy: -12 });
+    s += beam([[180, 0], [560, 0], [1120, 560], [560, 560]], 0.12);
+    s += L('M100 440H1500', '#33141f', 9);
+    for (i = 0; i < 25; i++) { x = 130 + i * 24; s += L('M' + x + ' 429V451', '#d9a75a', 5); }
+    // the newer thread: paler, and in a hurry
+    s += L('M742 434C860 424 1000 450 1180 432C1300 424 1400 444 1480 436', '#4d2034', 6);
+    for (i = 0; i < 20; i++) { x = 748 + i * 37; s += L('M' + x + ' ' + (420 + i * 7 % 11) + 'L' + (x + 17) + ' ' + (460 - i * 5 % 9), '#dcebdd', 6); }
+    s += L('M744 424C722 446 736 476 712 500', '#dcebdd', 5);
+    s += R(84, 560, 1432, 74, '#6b4330') + R(84, 560, 1432, 6, '#d9a372') + R(84, 616, 1432, 18, '#43281f') + P('M130 634H270L250 900H160ZM1330 634H1470L1440 900H1350Z', '#4a2f24');
+    return s + shade(0.3);
+  };
+  // looking down at the floor of the hall
+  function hallFloor() {
+    var s = R(0, 0, 1600, 900, '#4a3428'), i;
+    for (i = 0; i < 9; i++) s += R(0, i * 104, 1600, 4, '#33241b') + R(0, i * 104 + 4, 1600, 2, '#6b4a35') + R((i * 370 + 120) % 1600, i * 104, 4, 104, '#33241b');
+    return s;
+  }
+  // the grandfather's receipts, in their biscuit tin
+  BG.tin = function () {
+    var s = hallFloor() + glow(800, 380, 480), i;
+    function slip(x, y, a, k, c) {
+      return '<g transform="translate(' + x + ' ' + y + ') rotate(' + a + ') scale(' + k + ')">' + R(-44, -62, 96, 136, '#160f0c', { opacity: 0.35 }) + F('M-50 -70H50V70H-50Z', c || '#eadb9f', '#bfa96b', '#fff6cf', { sx: -8, sy: -5 }) + L('M-34 -50H10M-34 -26H34M-34 -8H28M-34 10H34M-34 28H18M-6 50H34', '#6d6547', 4) + '</g>';
+    }
+    s += slip(380, 330, -18, 1.1) + slip(250, 560, 12, 1.1, '#e0cf90') + slip(1240, 600, -9, 1.1) + slip(1390, 380, 21, 1.1, '#e0cf90') + slip(470, 640, 32, 1, '#e6d698');
+    // the lid, set down beside it
+    s += E(1180, 318, 170, 60, '#160f0c', { opacity: 0.45 }) + F('M1040 180H1330L1350 300H1020Z', '#2f6d68', '#17474a', '#8dbcab', { sx: -20, sy: -10 }) + L('M1062 200H1308L1322 280H1046Z', '#d9a75a', 5);
+    // inside, then the papers standing in it, then the front
+    s += E(800, 650, 270, 34, '#160f0c', { opacity: 0.6 }) + P('M606 350L640 270H960L994 350Z', '#0f2426');
+    for (i = 0; i < 9; i++) s += slip(664 + i * 34, 292 - i * 7 % 5 * 9, -10 + i * 5 % 21, 1, i % 2 ? '#e0cf90' : '#eadb9f');
+    s += F('M600 350H1000L984 640H616Z', '#2f6d68', '#17474a', '#8dbcab', { sx: -34, sy: -10 }) + R(596, 342, 408, 16, '#d9a75a') + R(596, 342, 408, 4, '#ffe0a0') + L('M640 392H960L950 604H650Z', '#d9a75a', 5);
+    s += E(800, 498, 106, 78, '#f2f4e4') + E(800, 498, 95, 67, '#7b3246') + chess('R', 800, 550, 1.05, '#f2f4e4', '#b3c4b7', '#ffffff');
+    return s + shade(0.3);
+  };
+  // one receipt, held in both hands
+  function receiptSheet() {
+    var s = P('M632 104L996 96L990 690H626Z', '#160f0c', { opacity: 0.45 }), t;
+    t = function (x, y, size, str, o) { return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="Grenze, Georgia, serif" font-weight="600" font-size="' + size + '" fill="' + (o || '#26474b') + '">' + str + '</text>'; };
+    s += F('M616 88L984 84L980 672L618 676Z', '#eadb9f', '#c4b074', '#fff6cf', { sx: -10, sy: -8 }) + L('M618 384L982 380', '#cdbb80', 3) + L('M618 387L982 383', '#fff6cf', 2);
+    s += t(800, 138, 38, 'Rook', INK) + t(800, 166, 21, 'Furniture mended', INK) + L('M646 184H954', INK, 2.5);
+    s += t(800, 244, 56, '13th June') + L('M646 268H954', '#a08c5c', 2);
+    s += t(800, 312, 29, 'One chair, great hall') + t(800, 354, 29, 'Seat opened and') + t(800, 390, 29, 'sewn up again') + t(800, 438, 29, 'No fault found') + t(800, 480, 29, 'Customer insisted') + L('M646 506H954', '#a08c5c', 2);
+    return s + t(800, 556, 40, 'Paid, S. Crane') + L('M688 570C740 566 840 572 914 567M694 579C750 575 850 581 908 576', '#26474b', 3);
+  }
+  function heldHands() {
+    var s = '';
+    var hand = 'M420 900C430 800 470 700 540 640C580 606 632 590 664 600C686 608 684 632 664 642C636 656 618 680 616 716C612 780 600 850 596 900Z', cuff = 'M380 900C390 850 408 806 432 770L622 812C618 846 612 874 608 900Z';
+    s += F(hand, '#ecc7a3', '#b98872', '#fbe6c6', { sx: -14, sy: -8 }) + L('M650 606C666 606 674 616 668 626', '#b98872', 3) + F(cuff, '#2c5f57', '#1b4241', '#6fa394');
+    s += F(mirror(hand, 800), '#ecc7a3', '#b98872', '#fbe6c6', { sx: -14, sy: -8 }) + L('M950 606C934 606 926 616 932 626', '#b98872', 3) + F(mirror(cuff, 800), '#265750', '#173a3a', null);
+    return s;
+  }
+  BG.receipt = function () {
+    return hallFloor() + glow(800, 380, 520) + receiptSheet() + heldHands() + shade(0.28);
+  };
+  // the same receipt, close to the date
+  BG.receiptdate = function () {
+    return hallFloor() + glow(800, 380, 620) + '<g transform="translate(800 370) scale(1.55) translate(-800 -228)">' + receiptSheet() + '</g>' + shade(0.28);
+  };
+  // the newspaper cutting Felix kept
+  BG.article = function () {
+    var s = hallFloor() + glow(800, 380, 520) + P('M622 100L1008 92L1002 700H616Z', '#160f0c', { opacity: 0.45 }), i, a = '', b = '', c = '';
+    function t(x, y, size, str) { return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="Grenze, Georgia, serif" font-weight="600" font-size="' + size + '" fill="' + INK + '">' + str + '</text>'; }
+    s += F('M606 84L700 80L812 86L994 80L990 684L880 680L760 688L610 682Z', '#e4e1cc', '#bdb99f', '#fbf9ea', { sx: -8, sy: -7 }) + L('M800 86V684M608 392L992 388', '#cbc7ae', 3);
+    s += t(800, 128, 36, 'The Morning Herald') + L('M634 142H966', INK, 2.5) + t(800, 164, 21, '16th June') + L('M634 174H966', INK, 2.5);
+    s += t(800, 230, 60, 'Champion') + t(800, 278, 46, 'caught cheating');
+    // his photograph, in newsprint grey
+    s += R(634, 298, 160, 180, '#6f766f') + clip('M638 302H790V474H638Z', R(638, 302, 152, 172, '#a9aea2') + '<g style="filter:grayscale(1)"><g transform="translate(622 266) scale(0.46)">' + WHO.tobias('neutral', true) + '</g></g>');
+    for (i = 0; i < 11; i++) a += 'M810 ' + (308 + i * 16) + 'H' + (i % 5 === 4 ? 900 : 964 - i * 7 % 12);
+    s += L(a, '#8a8a78', 4);
+    s += t(800, 520, 30, 'Vale arrived by noon train') + t(800, 554, 30, 'on the 14th of June');
+    for (i = 0; i < 7; i++) { b += 'M690 ' + (580 + i * 15) + 'H' + (788 - i * 9 % 14); c += 'M812 ' + (580 + i * 15) + 'H' + (912 - i * 5 % 12); }
+    return s + L(b + c, '#8a8a78', 4) + heldHands() + shade(0.28);
+  };
+  // Felix's old mistake, pinned to the corkboard: red string from the bishop to the rook it caught
+  function pinnedBoard(back) {
+    var s = R(0, 0, 1600, 900, '#a5764a'), r = rng(71), i, j, q = 76, bx = 610, by = 150, dk = '', a = '', b = '';
+    for (i = 0; i < 260; i++) { var x = r1(r() * 1600), y = r1(r() * 900); if (i % 2) a += 'M' + x + ' ' + y + 'l7 3'; else b += 'M' + x + ' ' + y + 'l5 -4'; }
+    s += L(a, '#83582f', 6) + L(b, '#c79a68', 5) + glow(800, 340, 560);
+    s += P('M588 134L1022 128L1026 566L594 572Z', '#160f0c', { opacity: 0.4 }) + F('M578 120L1018 116L1022 554L582 560Z', '#f2f4e4', '#c3cfbd', '#ffffff', { sx: -8, sy: -7 }) + R(bx, by, q * 5, q * 5, '#dfe6cf');
+    for (i = 0; i < 5; i++) for (j = 0; j < 5; j++) if ((i + j) % 2 === 0) dk += 'M' + (bx + i * q) + ' ' + (by + j * q) + 'h' + q + 'v' + q + 'h-' + q + 'Z';
+    s += P(dk, '#5f948a') + L('M' + bx + ' ' + by + 'h' + q * 5 + 'v' + q * 5 + 'h-' + q * 5 + 'Z', INK, 4);
+    function mid(c, n) { return [bx + (c + 0.5) * q, by + (n + 0.5) * q]; }
+    var B = mid(3, 0), K = mid(0, back ? 4 : 3);
+    s += chess('B', B[0], B[1] + q * 0.42, q / 112, '#10231f', '#081616') + chess('R', K[0], K[1] + q * 0.42, q / 112, '#fbfcf0', '#b3c4b7', '#ffffff');
+    function pin(p) { return C(p[0] + 3, p[1] + 4, 10, INK, { opacity: 0.45 }) + C(p[0], p[1], 10, WAX) + C(p[0] - 3, p[1] - 3, 3.5, '#ffc4b0'); }
+    if (!back) s += L('M' + (B[0] + 3) + ' ' + (B[1] + 6) + 'L' + (K[0] + 3) + ' ' + (K[1] + 6), INK, 8, { opacity: 0.35 }) + L('M' + B.join(' ') + 'L' + K.join(' '), WAX, 8);
+    return s + pin(B) + pin(K) + pin([800, 134]) + shade(0.32);
+  }
+  BG.mistake = function () { return pinnedBoard(false); };
+  BG.mistakeback = function () { return pinnedBoard(true); };
+  // Dad's box from the archive: shut, then with the lid coming off, then what was at the bottom
+  function archiveTable() {
+    var s = R(0, 0, 1600, 900, '#4f3a28'), i;
+    for (i = 0; i < 7; i++) s += R(0, i * 138, 1600, 5, '#2e2118') + R(0, i * 138 + 5, 1600, 2, '#7a5a3e') + L('M' + (i * 290 % 900) + ' ' + (i * 138 + 62) + 'q180 -16 360 0t380 4', '#3f2d20', 3);
+    return s + glow(800, 360, 620);
+  }
+  function boxText(x, y, size, str, col) { return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="Grenze, Georgia, serif" font-weight="600" font-size="' + size + '" fill="' + (col || INK) + '">' + str + '</text>'; }
+  function mitten(x, y, a, k) {
+    var i, st = '';
+    for (i = 0; i < 5; i++) st += 'M-24 ' + (-46 + i * 22) + 'l7 8l7 -8M4 ' + (-46 + i * 22) + 'l7 8l7 -8';
+    return '<g transform="translate(' + x + ' ' + y + ') rotate(' + a + ') scale(' + k + ')">' + P('M-32 78V18C-40 -12 -38 -70 6 -74C48 -74 52 -32 48 0C60 -16 82 -22 88 -4C92 12 68 38 48 50V106H-38V78Z', '#160f0c', { opacity: 0.4 }) +
+      F('M-38 70V10C-46 -20 -44 -78 0 -82C42 -82 46 -40 42 -8C54 -24 76 -30 82 -12C86 4 62 30 42 42V70Z', WAX, '#9c3331', '#ff9478', { sx: -14, sy: -5 }) + L(st, '#b8402f', 3) +
+      F('M-46 66H48V98H-46Z', '#c94733', '#8a2c28', '#ff9478', { sx: -10, sy: 0 }) + L('M-32 70V94M-18 70V94M-4 70V94M10 70V94M24 70V94M38 70V94', '#8a2c28', 3) + '</g>';
+  }
+  BG.boxshut = function () {
+    var s = archiveTable() + E(800, 648, 270, 32, '#160f0c', { opacity: 0.6 });
+    s += F('M600 340H1000L988 644H612Z', '#8d7a58', '#4f432e', '#c9b586', { sx: -30, sy: -8 });
+    s += P('M622 220H978L1016 326H584Z', '#b09d74') + P('M900 220H978L1016 326H934Z', '#9b8a66') + F('M582 324H1018V386H582Z', '#9b8a66', '#5f5238', '#d9c89a', { sx: -30, sy: -8 }) + L('M584 325H1016', '#e6d6a6', 4);
+    // dust, and string that nobody has cut
+    s += L('M700 250H724M760 292H772M842 262H870M694 300H706M900 296H918', '#d9cda6', 3);
+    s += L('M656 222L632 326V386L640 642M944 222L968 326V386L960 642', '#4f432e', 9) + L('M654 220L630 326V386L638 642M942 220L966 326V386L958 642M640 274H960', '#d9cda6', 6);
+    s += L('M800 274C770 236 740 252 762 270C776 282 790 276 800 274C830 236 860 252 838 270C824 282 810 276 800 274M800 274L778 312M800 274L826 310', '#e6dfb8', 6) + C(800, 274, 8, '#d9cda6');
+    s += P('M668 418H938V604H668Z', '#160f0c', { opacity: 0.3 }) + F('M662 410H934V596H662Z', '#f2f4e4', '#c3cfbd', '#ffffff', { sx: -6, sy: -5 }) + boxText(798, 462, 46, 'Tobias Vale') + boxText(798, 498, 27, 'Personal belongings') + L('M686 514H910', '#a7bcb1', 2.5);
+    s += '<g transform="rotate(-4 798 556)">' + R(696, 526, 204, 54, 'none', { stroke: '#a5321f', 'stroke-width': 4 }) + boxText(798, 564, 34, 'Not examined', '#a5321f') + '</g>';
+    return s + shade(0.32);
+  };
+  BG.boxopen = function () {
+    var s = archiveTable() + E(800, 662, 290, 30, '#160f0c', { opacity: 0.6 });
+    // the lid, tipped back in both hands
+    s += F('M600 76H1000L1018 232H582Z', '#9b8a66', '#5f5238', '#d9c89a', { sx: -24, sy: -8 }) + P('M624 98H976L990 232H610Z', '#6b5d41') + P('M624 98H976L978 120H622Z', '#4f432e');
+    [-1, 1].forEach(function (k) {
+      var X = function (v) { return 800 + k * v; }, d = 'M' + X(400) + ' 900C' + X(390) + ' 620 ' + X(330) + ' 360 ' + X(256) + ' 206';
+      s += L(d, '#1b4241', 92) + L(d, k < 0 ? '#2c5f57' : '#265750', 78) + E(X(226), 168, 38, 32, '#ecc7a3') + L('M' + X(214) + ' 152L' + X(174) + ' 146M' + X(212) + ' 168L' + X(168) + ' 166M' + X(214) + ' 184L' + X(174) + ' 187', '#b98872', 20) + L('M' + X(214) + ' 150L' + X(174) + ' 144M' + X(212) + ' 166L' + X(168) + ' 164M' + X(214) + ' 182L' + X(174) + ' 185', '#ecc7a3', 15);
+    });
+    // the box, looking down into it
+    s += F('M578 228H1022L1030 660H570Z', '#8d7a58', '#4f432e', '#c9b586', { sx: -18, sy: -10 }) + R(600, 246, 400, 354, '#30281b') + P('M600 246H1000L976 276H624Z', '#594c34') + P('M600 246L624 276V586L600 600Z', '#463b28') + P('M1000 246L976 276V586L1000 600Z', '#3b3222') + L('M600 600H1000', '#d9c89a', 4);
+    // the notebook, just showing under the mitten
+    s += '<g transform="translate(724 432) rotate(-7)">' + R(-82, -122, 184, 260, '#160f0c', { opacity: 0.45 }) + F('M-90 -130H90V126H-90Z', '#26544f', '#133532', '#8dbcab', { sx: -12, sy: -8 }) + R(-90, -130, 24, 256, '#a5512f') + L('M74 -128V124', '#17191f', 6) + '</g>' + mitten(716, 424, -16, 1.12);
+    // reading glasses
+    var g = 'M-72 0a32 30 0 1 0 64 0a32 30 0 1 0 -64 0M8 0a32 30 0 1 0 64 0a32 30 0 1 0 -64 0', f = g + 'M-8 -4Q0 -14 8 -4M-70 -12L-58 -50L42 -58M70 -12L62 -46L-20 -46';
+    s += '<g transform="translate(894 352) rotate(9)">' + L(shift(f, 4, 6), '#160f0c', 6, { opacity: 0.5 }) + P(g, '#cfe3da', { opacity: 0.35 }) + L(f, '#d9a75a', 5) + L('M-56 -10L-44 -20M24 -10L36 -20', '#ffffff', 4) + '</g>';
+    // the ticket
+    s += '<g transform="translate(894 498) rotate(-8)">' + R(-68, -40, 146, 92, '#160f0c', { opacity: 0.45 }) + F('M-74 -46H74V46H-74Z', '#eadb9f', '#bfa96b', '#fff6cf', { sx: -6, sy: -4 }) + boxText(0, -16, 25, 'Noon train') + L('M-58 -6H58', '#a08c5c', 2) + boxText(0, 26, 32, '14th June', '#26474b') + '</g>';
+    return s + shade(0.3);
+  };
+  BG.boxnotebook = function () {
+    var s = archiveTable() + mitten(1130, 330, 18, 1.35);
+    s += P('M632 108H1000V690H632Z', '#160f0c', { opacity: 0.45 }) + P('M640 98H992V682H640Z', '#d8dfca') + L('M984 104V676M988 104V676', '#97aaa2', 1.5);
+    s += F('M616 88H966C976 88 980 92 980 102V662C980 672 976 676 966 676H616Z', '#26544f', '#133532', '#8dbcab', { sx: -24, sy: -10 }) + R(616, 88, 46, 588, '#a5512f') + R(616, 88, 6, 588, '#e9a06a') + P('M980 88V150L918 88ZM980 676V614L918 676Z', '#8a4329');
+    s += F('M700 176H930V300H700Z', '#f2f4e4', '#c3cfbd', '#ffffff', { sx: -6, sy: -5 }) + boxText(815, 230, 46, 'Openings') + L('M740 262C756 246 764 276 780 260S806 272 822 258S850 272 890 256', '#26474b', 4);
+    s += chess('P', 815, 548, 2, '#d9c08a', '#94753f', '#fff0c4') + L('M950 90C956 280 956 480 950 674', '#17191f', 10);
+    return s + heldHands() + shade(0.28);
+  };
+  // Mr Crane's green payment book: open on the desk, with the right-hand page in the middle of the picture
+  function greenBook(left, right, o) {
+    o = o || {};
+    var s = P('M262 108H1018V722H262Z', '#160f0c', { opacity: 0.45 }) + F('M238 76H1002V704H238Z', '#2f7350', '#184430', '#86c09b', { sx: -14, sy: -8 });
+    s += o.first ? P('M254 92H616V688H254Z', '#235a3f') + L('M272 110H598V670H272Z', '#3f8a63', 3) : F('M254 94C380 78 520 82 616 98V684C520 668 380 664 254 680Z', '#e6e4cd', '#c2bda0', '#fbf9ea', { sx: -6, sy: -5 });
+    s += o.last ? P('M616 92H986V688H616Z', '#235a3f') + L('M636 110H968V670H636Z', '#3f8a63', 3) : F('M616 98C720 80 860 80 984 94V680C860 664 720 668 616 684Z', o.first ? '#eadfb6' : '#f2f4e4', o.first ? '#c4b17a' : '#c3cfbd', '#ffffff', { sx: -7, sy: -5 });
+    return s + left + right + P('M586 92L616 98V684L586 688Z', '#160f0c', { opacity: 0.2 }) + P('M616 98L640 93V680L616 684Z', '#160f0c', { opacity: 0.14 });
+  }
+  function penLines(x, y, n, w, gap) {
+    var i, d = '';
+    for (i = 0; i < n; i++) d += 'M' + x + ' ' + (y + i * gap) + 'q12 -9 24 0t24 0t24 -2H' + (x + w - i * 37 % 70);
+    return L(d, '#7c8f88', 4);
+  }
+  BG.greenwriting = function () {
+    var s = archiveTable() + '<g transform="translate(800 380) scale(0.82) translate(-800 -380)">' + greenBook(penLines(286, 150, 12, 290, 42), penLines(660, 150, 8, 280, 42)) + '</g>';
+    // his hand, and the pen still moving
+    s += L('M1230 920L1010 566', '#151f27', 150) + L('M1226 916L1006 562', '#26343d', 132) + L('M1030 606L992 542', '#e6ebdc', 124, { 'stroke-linecap': 'butt' });
+    s += L('M846 484L966 300', '#160f0c', 15) + L('M850 478L966 300', '#7b3246', 10) + L('M842 490L854 472', '#d9a75a', 7);
+    s += F('M864 466C874 438 914 420 958 436C1006 454 1040 492 1050 534L952 594C920 584 884 556 868 520C858 498 858 482 864 466Z', '#d8b79d', '#9d7868', '#f1d8bd', { sx: -14, sy: -10 }) + L('M872 470C894 462 914 468 926 482M870 496C892 488 912 496 922 510M882 524C900 516 918 522 928 536', '#9d7868', 4);
+    return s + shade(0.32);
+  };
+  BG.greendrawer = function () {
+    var s = archiveTable() + P('M500 84H1100V120H500Z', '#2e2118') + F('M516 112H1084L1104 640H496Z', '#6b4330', '#341f18', '#b9835a', { sx: -18, sy: -8 }) + P('M546 128H1054L1068 612H532Z', '#1d1410') + P('M546 128H1054L1056 190H544Z', '#0c0806', { opacity: 0.6 });
+    // everything else in it, squared off neatly
+    s += R(566, 220, 74, 250, '#cdbf98') + L('M582 250H624M582 270H618M582 290H624', '#8a7d58', 3) + R(566, 490, 74, 90, '#8d7a58');
+    s += R(972, 218, 12, 250, '#d9a75a') + R(1000, 218, 12, 250, '#7b3246') + R(1028, 218, 12, 250, '#26544f') + R(968, 500, 78, 70, '#33494c') + R(968, 500, 78, 5, '#8fa8a3');
+    // the green book
+    s += R(686, 184, 260, 398, '#080504', { opacity: 0.6 }) + P('M684 176H934V568H684Z', '#d8dfca') + F('M668 166H912C922 166 926 170 926 180V548C926 558 922 562 912 562H668Z', '#2f7350', '#184430', '#86c09b', { sx: -18, sy: -10 }) + R(668, 166, 34, 396, '#184430') + L('M722 188H904V540H722Z', '#d9a75a', 4);
+    s += F('M742 240H884V324H742Z', '#f2f4e4', '#c3cfbd', '#ffffff', { sx: -5, sy: -4 }) + L('M760 270C774 254 784 284 798 268S824 280 838 266S856 278 866 268M760 300H846', '#26474b', 4);
+    // the front of the drawer, pulled right out
+    s += F('M480 610H1120V706H480Z', '#8a5a3e', '#4a2f24', '#e9bd88', { sx: -22, sy: -10 }) + C(800, 658, 20, '#8a5c2c') + C(797, 654, 16, '#d9a75a') + C(792, 649, 5, '#ffe0a0');
+    return s + shade(0.3);
+  };
+  BG.greenweeks = function () {
+    var t = boxText(806, 146, 38, 'Payments') + L('M656 164H956', INK, 2.5);
+    ['First week', 'Second week', 'Third week'].forEach(function (w, i) {
+      var y = 214 + i * 132;
+      t += boxText(806, y, 26, w, '#5d7470') + boxText(806, y + 40, 42, 'From E.V.', '#26474b') + boxText(806, y + 76, 33, 'Report on the niece', '#26474b') + L('M656 ' + (y + 94) + 'H956', '#b5c2b0', 2);
+    });
+    return archiveTable() + greenBook(penLines(286, 150, 12, 290, 42), t) + shade(0.3);
+  };
+  BG.greenletter = function () {
+    var e = '<g transform="rotate(-4 802 300)">' + R(662, 164, 296, 250, '#0c2419', { opacity: 0.5 }) + F('M652 154H948V410H652Z', '#f2f4e4', '#c3cfbd', '#ffffff', { sx: -7, sy: -5 }) + boxText(786, 290, 44, 'Tobias Vale', '#26474b') + L('M700 318q12 -9 24 0t24 0t24 0t24 0H884M716 346q12 -9 24 0t24 0t24 0H858', '#26474b', 4) + R(878, 170, 54, 64, WAX) + R(883, 175, 44, 54, 'none', { stroke: '#ffc4b0', 'stroke-width': 2 }) + chess('K', 905, 226, 0.42, '#f2f4e4', '#ffc4b0') + '</g>';
+    // the pocket inside the cover that it was tucked into
+    e += P('M636 392L968 380V670H636Z', '#0c2419', { opacity: 0.4 }) + F('M636 400L968 388V670H636Z', '#2f7350', '#184430', '#86c09b', { sx: -8, sy: -6 });
+    return archiveTable() + greenBook(penLines(286, 150, 3, 290, 42), e, { last: true }) + shade(0.3);
+  };
+  BG.greenfirst = function () {
+    var t = boxText(806, 176, 58, '12th June', '#26474b') + L('M656 200H956', '#a08c5c', 2.5) + boxText(806, 262, 44, 'From E.V.', '#26474b') + boxText(806, 316, 36, 'Two thousand pounds', '#26474b') + boxText(806, 382, 50, 'For furniture', '#26474b') + L('M694 398C750 392 850 402 918 394', '#26474b', 4) + L('M656 452H956M656 502H956M656 552H956M656 602H956', '#cdbb80', 2);
+    return archiveTable() + greenBook('', t, { first: true }) + shade(0.3);
+  };
+  // what she sees as she reads: the great hall, twelve years ago
+  function meridian(people, onTable) {
+    var s = BG.hall(), x, i = 0, d = '', l = '';
+    for (x = 350; x <= 1250; x += 75) {
+      var y = 520 + (i++ * 7) % 4 * 7;
+      d += 'M' + (x - 24) + ' ' + y + 'A24 28 0 1 1 ' + (x + 24) + ' ' + y + 'A24 28 0 1 1 ' + (x - 24) + ' ' + y + 'ZM' + (x - 46) + ' 660C' + (x - 46) + ' ' + (y + 50) + ' ' + (x - 30) + ' ' + (y + 30) + ' ' + x + ' ' + (y + 30) + 'C' + (x + 30) + ' ' + (y + 30) + ' ' + (x + 46) + ' ' + (y + 50) + ' ' + (x + 46) + ' 660Z';
+      l += 'M' + (x - 22) + ' ' + (y - 6) + 'Q' + (x - 18) + ' ' + (y - 24) + ' ' + (x - 2) + ' ' + (y - 27);
+    }
+    s += P(d, '#17383c') + L(l, '#6a9a92', 3) + P('M720 -10H880L1130 660H470Z', '#fbeecb', { opacity: 0.1 }) + people;
+    // the table they played at
+    s += P('M540 662H1060L1080 900H520Z', '#26474b') + P('M860 662H1060L1080 900H880Z', '#152f34') + P('M560 592H1040L1080 648H520Z', '#8a6040') + L('M560 592L520 648H1080', '#e9bd88', 3) + R(520, 648, 560, 16, '#4a3225') + onTable;
+    // an old photograph's warmth over all of it
+    return s + R(0, 0, 1600, 900, '#e6c98a', { opacity: 0.12 }) + shade(0.42);
+  }
+  BG.valeplay = function () {
+    var arm = chess('N', 744, 546, 0.7, '#f7f8ea', '#b3c4b7', '#ffffff');
+    arm += F('M690 554C694 530 716 520 738 526C750 532 748 546 740 554C734 572 724 588 710 592Z', '#e0b795', '#a37a6b', '#f6dcbb', { sx: -6, sy: -5 }) + L('M738 540L722 544M736 554L720 556', '#a37a6b', 2.5);
+    arm += F('M600 646C602 600 640 568 688 548L714 590C694 606 686 624 684 646Z', '#3f5068', '#263247', '#8a9db8', { sx: -8, sy: -8 }) + L('M688 550L714 590', '#eef1e3', 7);
+    var bag = E(1165, 700, 90, 9, '#160f0c', { opacity: 0.5 }) + L('M1138 582C1138 556 1192 556 1192 582', '#d9a05f', 8) + F('M1090 580H1240V698H1090Z', '#a5512f', '#6d2f24', '#e9a06a', { sx: -28 }) + R(1114, 580, 13, 118, '#6d2f24') + R(1204, 580, 13, 118, '#5a251d');
+    return meridian(T(580, 100, 1.1, WHO.tobias('happy', true)), board(810, 640, 270, 40, MEN) + arm + bag);
+  };
+  BG.valecaught = function () {
+    function official(x) {
+      return T(x, 0, 1, F('M-130 680C-132 450 -112 378 -32 352H32C112 378 132 450 130 680Z', '#26343d', '#151f27', '#6d8590', { sx: -40 }) + R(-20, 308, 40, 52, '#7d6256') + F('M-44 250C-44 304 -26 334 0 334C26 334 44 304 44 250Z', '#b08c76', '#7d6256', '#d3b096', { sx: -22, sy: -4 }) + P('M-46 238H46V272C22 282 -22 282 -46 272Z', '#33292a', { opacity: 0.8 }) + L('M-12 312Q0 308 12 312', '#4f3a34', 3) + F('M-66 222C-66 184 -38 172 0 172C38 172 66 184 66 222L48 240H-48Z', '#1f2c35', '#111a21', '#6d8590', { sx: -24, sy: -4 }) + P('M-50 238H50L44 256C22 264 -22 264 -44 256Z', '#0f171d') + C(0, 214, 8, '#d9a75a') + [420, 470, 520].map(function (y) { return C(0, y, 5, '#d9a75a'); }).join(''));
+    }
+    function grip(k) { // a hand on his shoulder
+      var X = function (v) { return 800 + k * v; };
+      return L('M' + X(226) + ' 500L' + X(134) + ' 466', '#151f27', 54) + L('M' + X(226) + ' 496L' + X(136) + ' 462', '#26343d', 44) + E(X(108), 456, 32, 21, '#b08c76') + L('M' + X(104) + ' 448L' + X(82) + ' 452M' + X(104) + ' 458L' + X(80) + ' 463M' + X(108) + ' 468L' + X(86) + ' 473', '#7d6256', 3);
+    }
+    var people = official(566) + official(1034) + T(590, 104, 1.05, WHO.tobias('surprised', true)) + grip(-1) + grip(1);
+    // the chair, turned over
+    people += E(1230, 726, 150, 12, '#160f0c', { opacity: 0.5 }) + '<g transform="translate(1100 640) rotate(82)">' + cheatChair(0, 0, 2, true) + '</g>';
+    var top = board(750, 640, 230, 38, MEN) + '<g transform="translate(612 634) rotate(84)">' + chess('K', 0, 0, 0.55, '#f7f8ea', '#b3c4b7', '#ffffff') + '</g>';
+    // and what was inside it
+    top += L('M1050 690L956 596', '#151f27', 62) + L('M1048 686L958 594', '#26343d', 50) + glow(916, 536, 110, '#e2553d') + E(934, 572, 32, 27, '#b08c76');
+    top += L('M886 520C858 500 878 474 852 462M888 540C856 540 862 566 838 562', '#c9b48a', 4) + '<g transform="translate(918 536) rotate(-14)">' + F('M-40 -26H40V26H-40Z', '#1b2830', '#0c1418', '#7fa69c', { sx: -12, sy: -6 }) + C(-20, 0, 9, WAX) + C(-22, -3, 3, '#ffc4b0') + L('M2 -10H28M2 0H28M2 10H20', '#7fa69c', 3) + '</g>' + L('M910 578L914 554M926 584L930 560M942 584L946 562', '#d3b096', 11);
+    return meridian(people, top);
+  };
   BG.library = function () {
     var s = R(0, 0, 1600, 900, '#1d3336'), i;
     s += boards(800, 330, 660, 900, 140, '#4a3428', '#33241b');
@@ -955,8 +1225,16 @@
 
   // ---------- evidence ----------
   var EV = {
+    article: function () {
+      var s = '<g transform="rotate(-3 100 70)">' + R(43, 10, 122, 124, '#0a1f22', { opacity: 0.45 }) + F('M38 6L74 4L118 7L160 5V130L122 128L80 131L38 128Z', '#e4e1cc', '#bdb99f', '#fbf9ea', { sx: -5, sy: -4 }), i, d = '';
+      s += L('M46 14H152M46 17H152', INK, 1.4);
+      ['Champion', 'caught cheating'].forEach(function (t, i) { s += '<text x="99" y="' + (34 + i * 16) + '" text-anchor="middle" font-family="Grenze, Georgia, serif" font-weight="600" font-size="' + (i ? 16 : 20) + '" fill="' + INK + '">' + t + '</text>'; });
+      s += R(46, 57, 48, 54, '#6f766f') + clip('M48 59H92V109H48Z', R(48, 59, 44, 50, '#a9aea2') + '<g style="filter:grayscale(1)"><g transform="translate(43 48) scale(0.135)">' + WHO.tobias('neutral', true) + '</g></g>');
+      for (i = 0; i < 8; i++) d += 'M101 ' + (60 + i * 7) + 'H' + (152 - i * 5 % 9);
+      return s + L(d + 'M46 118H94M101 118H140', '#8a8a78', 2.2) + L('M101 77H150', WAX, 2.6) + '</g>';
+    },
     ledger: function () {
-      var s = E(102, 124, 84, 7, '#0a1f22', { opacity: 0.5 }) + P('M14 24L98 18L186 24V120L98 126L14 120Z', '#7b3246') + F('M20 20C46 12 78 14 99 24V118C78 108 46 108 20 114Z', '#f2f4e4', null, '#ffffff', {}) + F('M99 24C120 14 154 12 180 20V114C154 108 120 108 99 118Z', '#dfe3cd', null, null) + P('M99 24C112 18 118 17 126 16V109C116 110 106 114 99 118Z', '#b9c4b1'), i, w = [26, 34, 22, 30, 28, 36, 24];
+      var s = E(102, 124, 84, 7, '#0a1f22', { opacity: 0.5 }) + P('M14 24L98 18L186 24V120L98 126L14 120Z', '#2f7350') + F('M20 20C46 12 78 14 99 24V118C78 108 46 108 20 114Z', '#f2f4e4', null, '#ffffff', {}) + F('M99 24C120 14 154 12 180 20V114C154 108 120 108 99 118Z', '#dfe3cd', null, null) + P('M99 24C112 18 118 17 126 16V109C116 110 106 114 99 118Z', '#b9c4b1'), i, w = [26, 34, 22, 30, 28, 36, 24];
       s += L('M72 22V104M150 20V104', '#d98a7a', 1.200) + L('M30 26C50 22 60 23 68 25M110 28C124 22 136 21 144 21', INK, 2.600);
       for (i = 0; i < 7; i++) { var y = 38 + i * 10; s += L('M28 ' + y + 'h' + w[i] + 'M78 ' + (y + 1) + 'h13M108 ' + (y + 1) + 'h' + w[6 - i] + 'M156 ' + y + 'h16', '#5d7470', 2); }
       return s + '<path d="M104 62C116 54 168 52 178 62C184 74 160 80 136 79C112 78 98 72 104 62C110 56 130 52 150 53" fill="none" stroke="' + WAX + '" stroke-width="3" stroke-linecap="round"/>';

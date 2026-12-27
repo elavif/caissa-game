@@ -38,6 +38,7 @@
   let root, screenEl, toastEl, steps = [], save, storageOk = true, saveWasBroken = false;
   let cleanup = null;      // tears down the current screen
   let view = { name: 'title' };
+  let replaying = false;   // true while a finished chapter is being replayed; save.replay holds the place
 
   /* ---------- text ---------- */
 
@@ -83,7 +84,7 @@
   function fresh(keep) {
     return {
       v: 1, started: false, name: DEFAULT_NAME, difficulty: 'story',
-      key: steps.length ? steps[0].key : '', idx: 0, phase: 'map', path: null,
+      key: steps.length ? steps[0].key : '', idx: 0, phase: 'map', path: null, replay: null,
       charges: GIFT_FULL, tokens: 0, evidence: [], lore: [], levels: {}, savedAt: 0,
       settings: keep ? keep.settings : { sound: true, music: true, typed: true },
     };
@@ -103,6 +104,11 @@
     if (['map', 'step', 'summary', 'end'].includes(raw.phase)) s.phase = raw.phase;
     if (found >= 0 && Array.isArray(raw.path) && raw.path.length < 12 &&
         raw.path.every((n) => Number.isInteger(n) && n >= 0)) s.path = raw.path;
+    const rp = raw.replay, at = rp && typeof rp === 'object' ? steps.findIndex((x) => x.key === rp.key) : -1;
+    if (at >= 0 && at <= s.idx) {
+      const ok = Array.isArray(rp.path) && rp.path.length < 12 && rp.path.every((n) => Number.isInteger(n) && n >= 0);
+      s.replay = { key: rp.key, path: ok ? rp.path : null };
+    }
     s.charges = Number.isFinite(raw.charges) ? num(raw.charges, 99) : GIFT_FULL;
     s.tokens = num(raw.tokens, 9999);
     const known = (list, has) => Array.isArray(list) ? [...new Set(list)].filter((x) => typeof x === 'string' && has(x)) : [];
@@ -159,6 +165,9 @@
     }));
   }
   const chapterNow = () => steps[save.idx].ch;
+  const replayStep = () => (save.replay && steps.find((s) => s.key === save.replay.key)) || null;
+  // The step on screen: the replayed one, or the story's own.
+  const stepNow = () => (replaying && replayStep()) || steps[save.idx];
   const finishedStep = (n) => n < save.idx || (n === save.idx && (save.phase === 'summary' || save.phase === 'end'));
   const levelsOf = (c) => steps.filter((s) => s.ch === c && s.kind === 'level').map((s) => s.id);
   const levelReached = (id) => { const n = steps.findIndex((s) => s.key === 'level:' + id); return n >= 0 && finishedStep(n); };
@@ -229,7 +238,7 @@
   function titleScreen() {
     const going = save.started;
     const where = going && save.phase !== 'end'
-      ? `${T(Story.chapters[chapterNow()].title)}, as ${T('{name}')}` : going ? 'You’ve finished the story. You can still replay the puzzles.' : '';
+      ? `${T(Story.chapters[chapterNow()].title)}, as ${T('{name}')}` : going ? 'You’ve finished the story. You can still replay any chapter.' : '';
     const el = show('app-title', `
       <div class="app-bg">${art('title')}</div>
       <div class="app-title-shade"></div>
@@ -328,15 +337,37 @@
     music('mystery');
   }
 
+  // A replay keeps its own place, so the story's progress never moves.
+  function startReplay(c) {
+    replaying = true;
+    save.replay = { key: steps.find((s) => s.ch === c).key, path: null };
+    persist();
+    chapterCard(c);
+  }
+
   function runStep() {
-    const s = steps[save.idx];
+    const s = stepNow();
+    if (replaying) {
+      if (s.kind === 'scene') return sceneScreen(s.id);
+      return levelScreen(s.id, {
+        practice: true,
+        done: (r) => { const n = award(s.id, r); persist(); if (n) { sfx('clue'); awardToast(s.id, n); } stepDone(); },
+      });
+    }
     if (save.phase !== 'step') setPos(save.idx, 'step', save.path);
     if (s.kind === 'scene') sceneScreen(s.id);
     else levelScreen(s.id);
   }
 
   function stepDone() {
-    const s = steps[save.idx];
+    const s = stepNow();
+    if (replaying) {
+      save.replay = s.last ? null : { key: steps[steps.indexOf(s) + 1].key, path: null };
+      persist();
+      if (!s.last) return runStep();
+      replaying = false;
+      return s === steps[steps.length - 1] ? ending() : summary(s.ch, true);
+    }
     if (!s.last) { setPos(save.idx + 1, 'step'); return runStep(); }
     if (save.idx === steps.length - 1) { setPos(save.idx, 'end'); return ending(); }
     setPos(save.idx, 'summary');
@@ -438,7 +469,7 @@
   function sceneScreen(id) {
     const scene = Story.scenes[id];
     if (!scene || !scene.lines || !scene.lines.length) return stepDone();
-    const ch = Story.chapters[chapterNow()];
+    const ch = Story.chapters[stepNow().ch];
     const el = show('app-scene', `
       <div class="app-bgs"></div>
       <div class="app-stage" aria-hidden="true"><div class="app-fig app-fig-l"></div><div class="app-fig app-fig-r"></div></div>
@@ -512,7 +543,7 @@
 
     const top = () => frames[frames.length - 1];
     const pathNow = () => frames.flatMap((f, k) => k ? [f.opt, f.i] : [f.i]);
-    function remember() { save.path = pathNow(); persist(); }
+    function remember() { (replaying ? save.replay : save).path = pathNow(); persist(); }
 
     // Rebuilds where we were from the saved path; anything odd starts the scene over.
     function restore(path) {
@@ -673,7 +704,7 @@
 
     music(scene.music || 'calm');
     setBg(scene.bg);
-    restore(save.path);
+    restore(replaying ? save.replay.path : save.path);
     sfx('page');
     next();
   }
@@ -707,14 +738,16 @@
   const WIDE = [[8, 66], [21, 36], [33, 68], [46, 34], [55, 71], [66, 38], [77, 70], [87, 33], [94, 72]];
   const TALL = [[17, 20], [50, 16], [83, 21], [76, 46], [44, 41], [16, 54], [26, 79], [57, 71], [84, 83]];
 
-  function mapScreen() {
-    const cur = chapterNow();
-    if (save.phase === 'end') return mapWith(cur);
+  // Opens on the given chapter, or the one being replayed, or the story's own.
+  function mapScreen(want) {
+    const cur = chapterNow(), sel = typeof want === 'number' ? want : stepNow().ch;
+    replaying = false;
+    if (save.phase === 'end') return mapWith(cur, sel);
     if (save.phase === 'summary') setPos(save.idx, 'summary');
-    mapWith(cur);
+    mapWith(cur, sel);
   }
 
-  function mapWith(cur) {
+  function mapWith(cur, sel) {
     const list = Story.chapters;
     const tail = `<g fill="none" stroke="var(--reed)" stroke-width="2" vector-effect="non-scaling-stroke">`;
     const el = show('app-map', `
@@ -771,12 +804,14 @@
         return;
       }
       const ids = levelsOf(i), won = ids.filter(levelReached).length;
+      const half = replayStep(), midway = !!half && half.ch === i;
       const inside = i === cur && (save.path || steps[save.idx].i > 0 || save.phase === 'step');
       slip.innerHTML = `<div><h2>${T(c.title)}</h2><p>${T(c.place)}${ids.length ? `. ${won} of ${plural(ids.length, 'board')} solved` : ''}.</p></div>
         <div class="app-row">${i === cur && save.phase !== 'end'
     ? `<button class="app-btn" data-do="play">${save.phase === 'summary' ? 'Finish the chapter' : inside ? 'Continue' : 'Begin'}</button>`
-    : fin && ids.length ? `<button class="app-btn" data-do="replay" data-i="${i}">Replay its puzzles</button>`
-      : '<span class="app-small">Finished</span>'}</div>`;
+    : `${midway ? '<button class="app-btn" data-do="rejoin">Continue replay</button>' : ''}
+      <button class="app-btn ${midway ? 'app-quiet' : ''}" data-do="chapter" data-i="${i}">${midway ? 'Start again' : 'Replay chapter'}</button>
+      ${ids.length ? `<button class="app-btn app-quiet" data-do="replay" data-i="${i}">Replay its puzzles</button>` : ''}`}</div>`;
     }
     wire(el, {
       title: titleScreen, case: () => caseFile(), common: () => commonRoom(), settings: () => settingsDialog(),
@@ -788,8 +823,10 @@
         runStep();
       },
       replay: (b) => commonRoom(+b.dataset.i),
+      chapter: (b) => startReplay(+b.dataset.i),
+      rejoin: () => { replaying = true; runStep(); },
     });
-    pick(cur);
+    pick(sel);
     music('calm');
   }
 
@@ -799,7 +836,7 @@
     return ids.map((id) => Levels.byId[id]).filter((l) => l && l.teach).map((l) => l.teach);
   }
 
-  function summary(c) {
+  function summary(c, again) {
     const ch = Story.chapters[c], ids = levelsOf(c);
     const recs = ids.map((id) => save.levels[id]).filter(Boolean);
     const earned = recs.reduce((a, r) => a + r.tokens, 0), clean = recs.filter((r) => r.clean).length;
@@ -813,14 +850,14 @@
         <h1>${T(ch.title)}</h1><p class="app-lede">Chapter finished.</p>
         ${ids.length ? `<p class="app-tally"><b>${earned}</b> ${earned === 1 ? 'clue token' : 'clue tokens'} earned here, and <b>${clean}</b> of ${plural(ids.length, 'board')} solved without using the Gift or making a mistake.</p>` : ''}
         ${lessons.length ? `<h2>What you have learned</h2><ul class="app-learned">${lessons.map((t) => `<li>${T(t.title)}</li>`).join('')}</ul>` : ''}
-        ${found.length ? `<h2>New in the case file</h2><div class="app-finds">${found.map((e) =>
+        ${found.length ? `<h2>${again ? 'In the case file' : 'New in the case file'}</h2><div class="app-finds">${found.map((e) =>
       `<figure>${art('evidence', e)}<figcaption>${T(Story.evidence[e].title)}</figcaption></figure>`).join('')}</div>` : ''}
         <div class="app-row"><button class="app-btn" data-do="next" data-focus>${coming ? 'Chapter Menu' : 'Continue'}</button>
         <button class="app-btn app-quiet" data-do="case">Open the case file</button></div>
-        ${coming ? '<p class="app-small">You can use the Gift three times in the next chapter.</p>' : ''}
+        ${coming && !again ? '<p class="app-small">You can use the Gift three times in the next chapter.</p>' : ''}
       </section>`, { name: 'summary' }, 'Chapter finished');
     wire(el, {
-      next: () => { save.charges = Math.max(save.charges, GIFT_FULL); setPos(save.idx + 1, 'map'); mapScreen(); },
+      next: () => { if (again) return mapScreen(c); save.charges = Math.max(save.charges, GIFT_FULL); setPos(save.idx + 1, 'map'); mapScreen(); },
       case: () => caseFile(),
     });
     music('calm');
@@ -1027,6 +1064,7 @@
     addEventListener('keyup', wake, true);
     // After the hosted page updates itself, go back to where the reader was.
     if (hot && hot.view === 'name') return nameScreen(hot.draft);
+    if (hot && hot.replaying && replayStep() && ['scene', 'level'].includes(hot.view)) { replaying = true; return runStep(); }
     if (hot && save.started && ['scene', 'level', 'summary', 'map', 'end'].includes(hot.view)) return hot.view === 'map' ? mapScreen() : resume();
     titleScreen();
   }
@@ -1054,7 +1092,7 @@
     let begun = false;
     const go = (d) => { if (!begun) { begun = true; start(d); } };
     try {
-      if (hot && hot.snapshot) hot.snapshot(() => ({ save, view: view.name, draft: view.draft ? view.draft() : null }));
+      if (hot && hot.snapshot) hot.snapshot(() => ({ save, replaying, view: view.name, draft: view.draft ? view.draft() : null }));
       if (hot && hot.ready) { hot.ready(go); setTimeout(go, 1500); return; }
       go(hot && hot.data);
     } catch (e) { console.error(e); go(null); }

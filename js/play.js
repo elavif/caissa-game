@@ -148,7 +148,14 @@
     const bar = mk('div', 'pl-bar');
     const bUndo = iconBtn('undo', 'Undo'), bReset = iconBtn('reset', 'Restart'), bHint = iconBtn('hunch', 'Hint'),
       bGift = iconBtn('gift', 'Gift', 'pl-gift'), bSkip = iconBtn('next', 'Skip');
-    bar.append(bUndo, bReset, bHint, bGift, bSkip);
+    // Felix hands over his note of piece values just before the board 'c3_trade'; free games come later still.
+    const hasNote = (() => {
+      const o = (globalThis.Levels && Levels.order) || [], n = o.indexOf(level.id);
+      return n < 0 || n >= o.indexOf('c3_trade');
+    })();
+    const bNote = hasNote ? iconBtn('note', 'Note') : null;
+    if (bNote) { bNote.setAttribute('aria-label', 'Felix’s note: what the pieces are worth'); bar.classList.add('pl-bar-six'); }
+    bar.append(...[bUndo, bReset, bHint, bNote, bGift, bSkip].filter(Boolean));
     const choice = mk('div', 'pl-choice'); choice.hidden = true;
     ctrl.append(bar, choice);
     main.append(info, stage, talk, ctrl);
@@ -330,6 +337,7 @@
       bUndo.disabled = !(hist.length || beforeReset) || mode === 'over';
       bReset.disabled = !hist.length || mode === 'over';
       bHint.disabled = bGift.disabled = bSkip.disabled = mode === 'over';
+      if (bNote) bNote.disabled = mode === 'over';
       const quiet = giftMode === 'silent' || (giftMode === 'false' && falseSpent);
       bGift.classList.toggle('pl-quiet', quiet);
       bGift.classList.toggle('pl-glow', giftMode === 'forced' || (giftMode === 'false' && !falseSpent));
@@ -851,7 +859,7 @@
         tell('The Gift is glowing very brightly: ' + pieceOf(m) + ' to ' + nm(m.to) + '.', 'glow');
         return render();
       }
-      if (giftStage === 2) return tell('The Gift has already shown me the move.', 'glow');
+      if (giftStage) return tell('The Gift has already shown me the move.', 'glow');
       if (gifts < 1) return giftShop();
       const m = giftView && giftView.move || answer();
       if (!m) return tell('The Gift can’t find a move from here. Try Undo or Restart. (This didn’t use up the Gift.)');
@@ -860,10 +868,10 @@
       shine(m);
     }
     function shine(m) {
-      clearMarks(); giftUsed++; giftStage++;
-      giftView = { from: m.from, to: m.to, full: giftStage === 2, move: m };
+      clearMarks(); giftUsed++; giftStage = 1;
+      giftView = { from: m.from, to: m.to, full: true, move: m };
       sfx('gift');
-      tell(giftStage === 1 ? 'The Gift is showing me which piece to move: my ' + pieceOf(m) + ' on ' + nm(m.from) + '. (Use the Gift again to see where it goes.)' : 'The Gift is showing me the move: ' + pieceOf(m) + ' to ' + nm(m.to) + '.', 'glow');
+      tell('The Gift is showing me the move: ' + pieceOf(m) + ' to ' + nm(m.to) + '.', 'glow');
       render();
     }
     function giftShop() {
@@ -973,6 +981,27 @@
       p.append(button('Got it', 'pl-prime', go));
       openPanel(p, go);
     }
+    if (bNote) on(bNote, 'click', () => {
+      if (mode === 'snap') snapBack();
+      if (mode !== 'play' && mode !== 'foe') return;
+      const wasFoe = mode === 'foe';
+      if (wasFoe) cancel();
+      const p = panel('pl-felix', 'Felix’s note'), ul = mk('ul', 'pl-worth');
+      ['P', 'N', 'B', 'R', 'Q'].forEach(t => {
+        const li = mk('li'), pic = mk('span', 'pl-worthart');
+        pic.innerHTML = art('piece', 'w' + t); pic.setAttribute('aria-hidden', 'true');
+        li.append(pic, mk('span', '', cap1(NAME[t])), mk('b', '', String(E.value[t])));
+        ul.append(li);
+      });
+      p.append(ul, mk('p', '', 'The king doesn’t have a number. If he’s trapped, you lose the game.'));
+      const go = () => {
+        closePanel(); mode = 'play'; render(); bNote.focus({ preventScroll: true });
+        // A reply was due: give it the rest of its pause.
+        if (wasFoe) { if (kind === 'match') foeSoon(400); else { mode = 'foe'; render(); scripted(S.last.to); } }
+      };
+      p.append(button('Put it away', 'pl-prime', go));
+      openPanel(p, go);
+    });
     if (bRule) on(bRule, 'click', () => {
       if (mode === 'snap') snapBack();
       if (mode !== 'play') return;

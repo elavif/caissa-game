@@ -211,13 +211,13 @@
     },
     {
       id: 'c3_baron', title: 'A trap for the Baron', kind: 'match', gift: 'normal', foe: 'baron', persona: 'greedy', goal: { type: 'capture', piece: 'Q' },
-      fen: '2b1k3/ppp2ppp/3q4/8/3P4/2N2N2/PPP2PPP/R1B1K2R w - - 0 1',
-      brief: 'If I capture the Baron’s queen, I win the scoresheet. He captures anything he can. So I need to offer him a piece on a square where I can capture his queen afterwards.',
+      fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+      brief: 'We both have all our pieces. If I capture the Baron’s queen, I win the scoresheet. He captures anything he can, so I should offer him a piece on a square that I’m protecting.',
       teach: {
         title: 'Setting a trap',
-        text: 'If one of your pieces is protected, anything that captures it can be captured in return. So you can offer a piece on purpose. If his queen captures your knight, and you capture his queen, you’ve given up 3 and got 9.'
+        text: 'This is how every game starts, with all the pieces in their places. Move a middle pawn or two, so the others can come out. Then set your trap. If one of your pieces is protected, anything that captures it can be captured in return. If his queen captures your knight, and you capture her, you’ve given up 3 and got 9.'
       },
-      hints: ['His queen on d6 can reach e5. My pawn on d4 can capture on e5 too, because pawns capture diagonally.', 'Move the knight from f3 to e5. If his queen captures it, capture her with the pawn on d4.'],
+      hints: ['Start with a middle pawn, then bring out the knights and bishops. Before each move, check what he could capture. If it isn’t protected, he’ll take it.', 'Tap his queen to see which squares she attacks. Put a knight or a pawn on one of them, but only if another of my pieces protects that square. If she captures it, capture her.'],
       win: 'He couldn’t resist capturing, and I got his queen.'
     },
 
@@ -292,8 +292,8 @@
       fen: 'r3k2r/8/8/8/8/8/PPPPPPPP/RNBQKBNR w KQ - 0 1',
       brief: 'The twins have a king and two rooks. I have all of my pieces. If I get checkmate, I can look through their box of receipts.',
       teach: {
-        title: 'How a game starts',
-        text: 'These are the starting places for every game: rooks in the corners, then knights, then bishops. The queen starts on a square of her own colour, next to the king. Move some pawns so that your other pieces can come out. Before each move, check what the other side is attacking.'
+        title: 'Playing with extra pieces',
+        text: 'Sometimes one side starts with fewer pieces, to make it a fairer game. The twins only have a king and two rooks, but rooks are fast, and they’ll capture anything you leave unprotected. So before each move, check which rows and columns they’re attacking. Capture the rooks if you can. Then use your extra pieces to trap the king.'
       },
       hints: ['Move a middle pawn two squares, so that the other pieces can come out. Then look for a rook that isn’t protected.', 'Try to give check and attack a rook at the same time. Once the rooks are gone, a pawn can cross the board and turn into another queen.'],
       win: 'Checkmate! The twins both said “well played” at exactly the same time.'
@@ -464,7 +464,7 @@
     {
       id: 'c6_felix', title: 'A game with Felix', kind: 'match', gift: 'normal', foe: 'felix', persona: 'gentle', goal: { type: 'mate' }, allowDraw: true,
       fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
-      brief: 'This is my first whole game, with all the pieces on both sides. I’m White, so I go first.',
+      brief: 'This is my first whole game, all the way to checkmate, with all the pieces on both sides. I’m White, so I go first.',
       teach: {
         title: 'Playing a whole game',
         text: 'Start with the middle pawns, the knights and bishops, and then castle. Before every move, ask two questions. What is their last move attacking? Is the square I’m moving to safe? A game can also end in a draw, and there’s nothing wrong with that.'
